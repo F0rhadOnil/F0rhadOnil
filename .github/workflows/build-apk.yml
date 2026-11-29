@@ -31,6 +31,15 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Set app icon
+        run: |
+          mkdir -p assets
+          convert icon-512.png -resize 1024x1024 assets/icon-only.png
+          convert icon-maskable-512.png -resize 1024x1024 assets/icon-foreground.png
+          npx --yes @capacitor/assets generate --android \
+            --iconBackgroundColor '#04221a' \
+            --iconBackgroundColorDark '#04221a'
+
       - name: Build release APK
         run: |
           cd android
@@ -38,11 +47,11 @@ jobs:
           ./gradlew assembleRelease --no-daemon
 
       - name: Sign APK
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          keytool -genkeypair -v -keystore clerkit.jks -alias clerkit \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass clerkit123 -keypass clerkit123 \
-            -dname "CN=Clerkit, O=Clerkit, C=BD"
+          if [ -z "$KEYSTORE_B64" ]; then echo "KEYSTORE_B64 secret missing"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > clerkit.jks
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           UNSIGNED=$(find android/app/build/outputs/apk/release -name "*.apk" | head -1)
           $BT/zipalign -f -p 4 "$UNSIGNED" aligned.apk
