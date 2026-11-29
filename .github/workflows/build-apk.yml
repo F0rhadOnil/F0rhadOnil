@@ -39,10 +39,9 @@ jobs:
           from PIL import Image
           Image.open('icon-512.png').convert('RGBA').resize((1024,1024), Image.LANCZOS).save('assets/icon-only.png')
           Image.open('icon-maskable-512.png').convert('RGBA').resize((1024,1024), Image.LANCZOS).save('assets/icon-foreground.png')
+          Image.new('RGB', (1024,1024), '#04221a').save('assets/icon-background.png')
           "
-          npx --yes @capacitor/assets generate --android \
-            --iconBackgroundColor '#04221a' \
-            --iconBackgroundColorDark '#04221a'
+          npx --yes @capacitor/assets generate --android
 
       - name: Build release APK
         run: |
