@@ -33,9 +33,13 @@ jobs:
 
       - name: Set app icon
         run: |
+          pip install --break-system-packages pillow
           mkdir -p assets
-          convert icon-512.png -resize 1024x1024 assets/icon-only.png
-          convert icon-maskable-512.png -resize 1024x1024 assets/icon-foreground.png
+          python3 -c "
+          from PIL import Image
+          Image.open('icon-512.png').convert('RGBA').resize((1024,1024), Image.LANCZOS).save('assets/icon-only.png')
+          Image.open('icon-maskable-512.png').convert('RGBA').resize((1024,1024), Image.LANCZOS).save('assets/icon-foreground.png')
+          "
           npx --yes @capacitor/assets generate --android \
             --iconBackgroundColor '#04221a' \
             --iconBackgroundColorDark '#04221a'
